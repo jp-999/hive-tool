@@ -44,12 +44,6 @@
 
       <div style="margin-top:18px">
         <section class="card">
-          <div class="card-h"><h2>${UI.icon('play', 18)} Hive Tool walkthrough video</h2><a class="btn ghost" href="${HT.links.video}" target="_blank" rel="noopener noreferrer">Open video ${UI.icon('ext', 14)}</a></div>
-          <p class="hint" style="margin:6px 0 12px">Watch how to use Hive Tool to build each column, check your row, and avoid QC send-backs.</p>
-          <video controls preload="metadata" style="width:100%;max-height:460px;border-radius:12px;background:#000;display:block" src="${HT.links.video}"></video>
-        </section>
-
-        <section class="card" style="margin-top:16px">
           <div class="card-h"><h2>${UI.esc(P.name)}: what's different</h2><span class="chip amber">${UI.esc(P.tagline)}</span></div>
           <ul class="diffs">${diffs(P).map((d) => `<li>${UI.icon('arrow', 16)}<span>${UI.rich(d)}</span></li>`).join('')}</ul>
           <p class="hint" style="margin:12px 0 0">Switch project at the top. Each project keeps its own drafts. Need the full guidelines? Open the <a href="${activeHub.url}" target="_blank" rel="noopener noreferrer"><b>${UI.esc(activeHub.name)}</b></a>.</p>

@@ -8,8 +8,7 @@
   HT.tool = (def) => { TOOLS.push(def); };
   HT.links = {
     beehive: { name: 'Beehive Hub', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
-    beekeeper: { name: 'Beekeeper Hub', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' },
-    video: 'https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/Screen%20Recording%202026-12-08%20at%2010.15.55.mov'
+    beekeeper: { name: 'Beekeeper Hub', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' }
   };
   const app = HT.app = {};
 
