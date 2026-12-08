@@ -1,0 +1,11 @@
+{
+  "name": "hive-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hive Tool: the contributor toolkit for Beehive and Beekeeper. One offline HTML file.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/engine.test.mjs",
+    "test:ui": "node tests/ui-flows.cjs && node tests/ui-tour.cjs && node tests/ui-layout.cjs"
+  }
+}

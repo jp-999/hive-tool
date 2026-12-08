@@ -1,0 +1,93 @@
+name: Build and publish Hive Tool
+
+# Every push to main:
+#   1. tests the rules (a broken rule stops the publish);
+#   2. builds dist/hive-tool.html and saves it in the repository when it changed,
+#      so the file always matches projects/*.js;
+#   3. publishes it to GitHub Pages, once Pages is turned on
+#      (Settings > Pages > Build and deployment > Source: GitHub Actions).
+# The published site is public: anyone with the link can open it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to save dist/hive-tool.html
+      pages: read       # to check whether GitHub Pages is on
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the rules
+        run: npm test
+
+      - name: Build the single file
+        run: npm run build
+
+      - name: Save dist/hive-tool.html if it changed
+        if: github.event_name == 'push'
+        run: |
+          if git diff --quiet -- dist/hive-tool.html; then
+            echo "dist/hive-tool.html is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/hive-tool.html
+          git commit -m "Update dist/hive-tool.html"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Prepare the site
+        run: |
+          mkdir -p _site
+          cp dist/hive-tool.html _site/index.html
+          cp dist/hive-tool.html _site/hive-tool.html
+          touch _site/.nojekyll
+
+      - name: Check that GitHub Pages is turned on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --jq '.build_type' 2>/dev/null | grep -qx workflow; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Hive Tool built and tested. To publish it, turn on GitHub Pages: Settings > Pages > Source: GitHub Actions, then run this workflow again."
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
