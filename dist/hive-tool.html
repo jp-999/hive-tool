@@ -2924,7 +2924,9 @@ HiveTool.project({
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
-    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/>'
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/>',
+    ext: '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>',
+    play: '<circle cx="12" cy="12" r="9"/><polygon points="10,8.5 16.5,12 10,15.5" fill="currentColor" stroke="none"/>'
   };
   UI.icon = (name, size) => `<svg viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P_[name] || ''}</svg>`;
   UI.logo = (cls) => `<svg class="${cls || ''}" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 3.2 42.1 13.6v20.8L24 44.8 5.9 34.4V13.6z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="2.6"/><path d="M14.2 33.8 30.6 17.4" stroke="currentColor" stroke-width="5.4"/><path d="M30.6 17.4c2.5-2.5 6.3-1.7 6.9 1.2.4 1.8-.7 3.4-2.4 3.8" stroke="currentColor" stroke-width="2.9"/><path d="m11.8 36.2 2.4-2.4" stroke="currentColor" stroke-width="3.2"/></svg>`;
@@ -3362,6 +3364,11 @@ HiveTool.project({
   const KEY = 'hivetool:v1';
   const TOOLS = HT.tools = [];
   HT.tool = (def) => { TOOLS.push(def); };
+  HT.links = {
+    beehive: { name: 'Beehive Hub', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
+    beekeeper: { name: 'Beekeeper Hub', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' },
+    video: 'https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/Screen%20Recording%202026-12-08%20at%2010.15.55.mov'
+  };
   const app = HT.app = {};
 
   /* ---------- state ---------- */
@@ -3374,6 +3381,8 @@ HiveTool.project({
   const S = read();
   S.v = 1;
   S.theme = ['dark', 'light', 'auto'].indexOf(S.theme) >= 0 ? S.theme : 'dark';
+  const qProj = (new URLSearchParams(root.location.search)).get('project');
+  if (qProj && HT.projects[qProj]) S.project = qProj;
   S.project = HT.projects[S.project] ? S.project : HT.projectOrder[0];
   S.p = S.p || {};
   HT.projectOrder.forEach((id) => {
@@ -3526,6 +3535,8 @@ HiveTool.project({
         ${P.taskTypes ? `<div class="seg sm top-type" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === app.ps.type}" title="${UI.esc(t.note)}">${UI.esc(t.name)}</button>`).join('')}</div>` : `<span class="hint tagline hide-sm">${UI.esc(P.tagline)}</span>`}
       </div>
       <div class="top-end">
+        <a class="btn ghost hide-sm" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
         <button class="btn hide-sm" type="button" data-new title="Clear every draft of this ${UI.esc(P.name)} task">${UI.icon('fresh', 16)} New task</button>
         <button class="ibtn hide-sm" type="button" data-tour aria-label="Take the tour" title="Take the tour">${UI.icon('help', 19)}</button>
         <button class="ibtn hide-sm" type="button" data-theme-btn aria-label="Theme: ${S.theme}. Change the theme" title="Theme: ${S.theme}">${UI.icon(themeIcon, 19)}</button>
@@ -3533,6 +3544,9 @@ HiveTool.project({
       </div>
     </div>`;
     UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat([
+      { label: 'Beehive Hub', sub: 'Open Beehive contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beehive.url, '_blank', 'noopener,noreferrer'); } },
+      { label: 'Beekeeper Hub', sub: 'Open Beekeeper contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beekeeper.url, '_blank', 'noopener,noreferrer'); } },
+      '-',
       { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); } },
       { label: 'New task', sub: `Clear every draft of this ${P.name} task`, icon: 'fresh', run: () => app.undoable(`Started a new ${P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); }) },
       '-',
@@ -3546,7 +3560,11 @@ HiveTool.project({
       const ts = TOOLS.filter((t) => t.group === g && available(t));
       if (!ts.length) return '';
       return `<div class="rail-h">${label}</div>` + ts.map((t) => `<a class="nav-a" href="#/${t.id}"${t === cur ? ' aria-current="page"' : ''} data-tool="${t.id}">${UI.icon(t.icon, 20)}<span>${UI.esc(t.short || t.title)}${t.sub ? `<small>${UI.esc(typeof t.sub === 'function' ? t.sub(app) : t.sub)}</small>` : ''}</span>${t.cols ? '<i class="dot" aria-hidden="true"></i>' : ''}</a>`).join('');
-    }).join('') + `<p class="rail-foot">${UI.icon('lock', 14)} Private: everything you type stays in this browser. Nothing is sent anywhere.</p><p class="rail-foot credit">Made by Taha H</p>`;
+    }).join('') +
+      `<div class="rail-h">Contributor Hubs</div>` +
+      `<a class="nav-a" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beehive Hub<small>Guidelines &amp; examples</small></span></a>` +
+      `<a class="nav-a" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beekeeper Hub<small>Guidelines &amp; taxonomy</small></span></a>` +
+      `<p class="rail-foot">${UI.icon('lock', 14)} Private: everything you type stays in this browser. Nothing is sent anywhere.</p><p class="rail-foot credit">Made by Taha H</p>`;
     paintDots();
   }
 
@@ -3994,20 +4012,27 @@ HiveTool.project({
     render(host, app) {
       const P = app.P, n = P.noun;
       const tools = CARDS.filter((c) => c[0] !== 'files' || P.id === 'beehive');
+      const activeHub = HT.links[P.id] || HT.links.beehive;
       host.innerHTML = `
       <section class="hero">
         <svg class="hex-bg" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2">${[[20, 20], [50, 20], [35, 46], [65, 46], [80, 20], [50, 72], [20, 72]].map(([x, y]) => `<path d="M${x} ${y - 14}l12 7v14l-12 7-12-7v-14z"/>`).join('')}</g></svg>
         <div class="hero-art">${UI.logo('')}</div>
         <h1>Build every column.<br><em>Lint every row.</em></h1>
         <p>Hive Tool is the contributor's toolkit for <b>Beehive</b> and <b>Beekeeper</b>. The builders write each column in the exact format, and the linter catches what QC would send back, before you submit.</p>
-        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button></div>
+        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
       </section>
 
       <div style="margin-top:18px">
         <section class="card">
+          <div class="card-h"><h2>${UI.icon('play', 18)} Hive Tool walkthrough video</h2><a class="btn ghost" href="${HT.links.video}" target="_blank" rel="noopener noreferrer">Open video ${UI.icon('ext', 14)}</a></div>
+          <p class="hint" style="margin:6px 0 12px">Watch how to use Hive Tool to build each column, check your row, and avoid QC send-backs.</p>
+          <video controls preload="metadata" style="width:100%;max-height:460px;border-radius:12px;background:#000;display:block" src="${HT.links.video}"></video>
+        </section>
+
+        <section class="card" style="margin-top:16px">
           <div class="card-h"><h2>${UI.esc(P.name)}: what's different</h2><span class="chip amber">${UI.esc(P.tagline)}</span></div>
           <ul class="diffs">${diffs(P).map((d) => `<li>${UI.icon('arrow', 16)}<span>${UI.rich(d)}</span></li>`).join('')}</ul>
-          <p class="hint" style="margin:12px 0 0">Switch project at the top. Each project keeps its own drafts.</p>
+          <p class="hint" style="margin:12px 0 0">Switch project at the top. Each project keeps its own drafts. Need the full guidelines? Open the <a href="${activeHub.url}" target="_blank" rel="noopener noreferrer"><b>${UI.esc(activeHub.name)}</b></a>.</p>
         </section>
         <section class="card" style="margin-top:16px">
           <h2>Before you submit, it checks</h2>
@@ -4019,6 +4044,12 @@ HiveTool.project({
             <li>${UI.icon('ok', 16)}<span>The ranking: satisfaction first, the tie-breakers in order, the rubric guardrail, and a justification that matches your ranks</span></li>
           </ul>
         </section>
+      </div>
+
+      <h2 class="sec-h">Contributor Hubs</h2>
+      <div class="tools">
+        <a class="tool-card" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer"><span class="ic">${UI.icon('ext', 20)}</span><b>Beehive Hub</b><span class="chip amber">Guidelines &amp; QC</span><p>${UI.esc(HT.links.beehive.desc)}</p></a>
+        <a class="tool-card" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer"><span class="ic">${UI.icon('ext', 20)}</span><b>Beekeeper Hub</b><span class="chip amber">Guidelines &amp; Taxonomy</span><p>${UI.esc(HT.links.beekeeper.desc)}</p></a>
       </div>
 
       <h2 class="sec-h">The flow for one task</h2>

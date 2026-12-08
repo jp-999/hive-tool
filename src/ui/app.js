@@ -6,6 +6,11 @@
   const KEY = 'hivetool:v1';
   const TOOLS = HT.tools = [];
   HT.tool = (def) => { TOOLS.push(def); };
+  HT.links = {
+    beehive: { name: 'Beehive Hub', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
+    beekeeper: { name: 'Beekeeper Hub', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' },
+    video: 'https://static.remotasks.com/uploads/6b1060cf9664f0af4cb0c447/Screen%20Recording%202026-12-08%20at%2010.15.55.mov'
+  };
   const app = HT.app = {};
 
   /* ---------- state ---------- */
@@ -18,6 +23,8 @@
   const S = read();
   S.v = 1;
   S.theme = ['dark', 'light', 'auto'].indexOf(S.theme) >= 0 ? S.theme : 'dark';
+  const qProj = (new URLSearchParams(root.location.search)).get('project');
+  if (qProj && HT.projects[qProj]) S.project = qProj;
   S.project = HT.projects[S.project] ? S.project : HT.projectOrder[0];
   S.p = S.p || {};
   HT.projectOrder.forEach((id) => {
@@ -170,6 +177,8 @@
         ${P.taskTypes ? `<div class="seg sm top-type" role="group" aria-label="Task type">${P.taskTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === app.ps.type}" title="${UI.esc(t.note)}">${UI.esc(t.name)}</button>`).join('')}</div>` : `<span class="hint tagline hide-sm">${UI.esc(P.tagline)}</span>`}
       </div>
       <div class="top-end">
+        <a class="btn ghost hide-sm" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer" title="Open Beehive Hub in a new tab">Beehive Hub ${UI.icon('ext', 14)}</a>
+        <a class="btn ghost hide-sm" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer" title="Open Beekeeper Hub in a new tab">Beekeeper Hub ${UI.icon('ext', 14)}</a>
         <button class="btn hide-sm" type="button" data-new title="Clear every draft of this ${UI.esc(P.name)} task">${UI.icon('fresh', 16)} New task</button>
         <button class="ibtn hide-sm" type="button" data-tour aria-label="Take the tour" title="Take the tour">${UI.icon('help', 19)}</button>
         <button class="ibtn hide-sm" type="button" data-theme-btn aria-label="Theme: ${S.theme}. Change the theme" title="Theme: ${S.theme}">${UI.icon(themeIcon, 19)}</button>
@@ -177,6 +186,9 @@
       </div>
     </div>`;
     UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat([
+      { label: 'Beehive Hub', sub: 'Open Beehive contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beehive.url, '_blank', 'noopener,noreferrer'); } },
+      { label: 'Beekeeper Hub', sub: 'Open Beekeeper contributor hub in a new tab', icon: 'ext', run: () => { root.open(HT.links.beekeeper.url, '_blank', 'noopener,noreferrer'); } },
+      '-',
       { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); } },
       { label: 'New task', sub: `Clear every draft of this ${P.name} task`, icon: 'fresh', run: () => app.undoable(`Started a new ${P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); }) },
       '-',
@@ -190,7 +202,11 @@
       const ts = TOOLS.filter((t) => t.group === g && available(t));
       if (!ts.length) return '';
       return `<div class="rail-h">${label}</div>` + ts.map((t) => `<a class="nav-a" href="#/${t.id}"${t === cur ? ' aria-current="page"' : ''} data-tool="${t.id}">${UI.icon(t.icon, 20)}<span>${UI.esc(t.short || t.title)}${t.sub ? `<small>${UI.esc(typeof t.sub === 'function' ? t.sub(app) : t.sub)}</small>` : ''}</span>${t.cols ? '<i class="dot" aria-hidden="true"></i>' : ''}</a>`).join('');
-    }).join('') + `<p class="rail-foot">${UI.icon('lock', 14)} Private: everything you type stays in this browser. Nothing is sent anywhere.</p><p class="rail-foot credit">Made by Taha H</p>`;
+    }).join('') +
+      `<div class="rail-h">Contributor Hubs</div>` +
+      `<a class="nav-a" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beehive Hub<small>Guidelines &amp; examples</small></span></a>` +
+      `<a class="nav-a" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 18)}<span>Beekeeper Hub<small>Guidelines &amp; taxonomy</small></span></a>` +
+      `<p class="rail-foot">${UI.icon('lock', 14)} Private: everything you type stays in this browser. Nothing is sent anywhere.</p><p class="rail-foot credit">Made by Taha H</p>`;
     paintDots();
   }
 

@@ -32,20 +32,27 @@
     render(host, app) {
       const P = app.P, n = P.noun;
       const tools = CARDS.filter((c) => c[0] !== 'files' || P.id === 'beehive');
+      const activeHub = HT.links[P.id] || HT.links.beehive;
       host.innerHTML = `
       <section class="hero">
         <svg class="hex-bg" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2">${[[20, 20], [50, 20], [35, 46], [65, 46], [80, 20], [50, 72], [20, 72]].map(([x, y]) => `<path d="M${x} ${y - 14}l12 7v14l-12 7-12-7v-14z"/>`).join('')}</g></svg>
         <div class="hero-art">${UI.logo('')}</div>
         <h1>Build every column.<br><em>Lint every row.</em></h1>
         <p>Hive Tool is the contributor's toolkit for <b>Beehive</b> and <b>Beekeeper</b>. The builders write each column in the exact format, and the linter catches what QC would send back, before you submit.</p>
-        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button></div>
+        <div class="row"><a class="btn pri" href="#/check">${UI.icon('check', 16)} Check a row</a><a class="btn" href="#/issues">${UI.icon('issues', 16)} Start rating</a><button class="btn ghost" type="button" data-tour>${UI.icon('help', 16)} Take the tour</button><a class="btn ghost" href="${activeHub.url}" target="_blank" rel="noopener noreferrer">${UI.icon('ext', 15)} Open ${UI.esc(activeHub.name)}</a></div>
       </section>
 
       <div style="margin-top:18px">
         <section class="card">
+          <div class="card-h"><h2>${UI.icon('play', 18)} Hive Tool walkthrough video</h2><a class="btn ghost" href="${HT.links.video}" target="_blank" rel="noopener noreferrer">Open video ${UI.icon('ext', 14)}</a></div>
+          <p class="hint" style="margin:6px 0 12px">Watch how to use Hive Tool to build each column, check your row, and avoid QC send-backs.</p>
+          <video controls preload="metadata" style="width:100%;max-height:460px;border-radius:12px;background:#000;display:block" src="${HT.links.video}"></video>
+        </section>
+
+        <section class="card" style="margin-top:16px">
           <div class="card-h"><h2>${UI.esc(P.name)}: what's different</h2><span class="chip amber">${UI.esc(P.tagline)}</span></div>
           <ul class="diffs">${diffs(P).map((d) => `<li>${UI.icon('arrow', 16)}<span>${UI.rich(d)}</span></li>`).join('')}</ul>
-          <p class="hint" style="margin:12px 0 0">Switch project at the top. Each project keeps its own drafts.</p>
+          <p class="hint" style="margin:12px 0 0">Switch project at the top. Each project keeps its own drafts. Need the full guidelines? Open the <a href="${activeHub.url}" target="_blank" rel="noopener noreferrer"><b>${UI.esc(activeHub.name)}</b></a>.</p>
         </section>
         <section class="card" style="margin-top:16px">
           <h2>Before you submit, it checks</h2>
@@ -57,6 +64,12 @@
             <li>${UI.icon('ok', 16)}<span>The ranking: satisfaction first, the tie-breakers in order, the rubric guardrail, and a justification that matches your ranks</span></li>
           </ul>
         </section>
+      </div>
+
+      <h2 class="sec-h">Contributor Hubs</h2>
+      <div class="tools">
+        <a class="tool-card" href="${HT.links.beehive.url}" target="_blank" rel="noopener noreferrer"><span class="ic">${UI.icon('ext', 20)}</span><b>Beehive Hub</b><span class="chip amber">Guidelines &amp; QC</span><p>${UI.esc(HT.links.beehive.desc)}</p></a>
+        <a class="tool-card" href="${HT.links.beekeeper.url}" target="_blank" rel="noopener noreferrer"><span class="ic">${UI.icon('ext', 20)}</span><b>Beekeeper Hub</b><span class="chip amber">Guidelines &amp; Taxonomy</span><p>${UI.esc(HT.links.beekeeper.desc)}</p></a>
       </div>
 
       <h2 class="sec-h">The flow for one task</h2>
