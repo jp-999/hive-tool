@@ -59,6 +59,7 @@ jobs:
           mkdir -p _site
           cp dist/hive-tool.html _site/index.html
           cp dist/hive-tool.html _site/hive-tool.html
+          if [ -d assets ]; then cp -r assets _site/assets; fi
           touch _site/.nojekyll
 
       - name: Check that GitHub Pages is turned on
