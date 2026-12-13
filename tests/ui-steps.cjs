@@ -22,12 +22,16 @@ const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg 
     let s = await steps();
     ok(s.length === 12 && /Your task/.test(s[0]) && /Gemini · issues/.test(s[1]) && /Ranking/.test(s[10]) && /Result/.test(s[11]), L + 'CA & AU: 12 steps, your task to the result', s);
     ok(/Step 1 of 12/.test(await p.textContent('.wz-prog')), L + 'progress reads Step 1 of 12');
+    const beeAt = () => p.evaluate(() => getComputedStyle(document.querySelector('.bar-bee')).getPropertyValue('--p').trim());
+    const bee0 = await beeAt();
     await p.click('#wz-foot [data-go="1"]'); await p.waitForTimeout(250);
     ok((await p.textContent('.wz-step h2')).includes('Agent Gemini: satisfaction and issues') && /Not filled in yet/.test(await foot()), L + 'Start opens the first model, not filled in yet');
+    ok(+(await beeAt()) > +bee0 && await p.locator('.wz-step.anim.from-right').count() === 1, L + 'going on: the bee moves along the bar and the step slides in from the right', [bee0, await beeAt()]);
 
-    /* A 5 passes the issues step */
+    /* A 5 passes the issues step, with a burst of honey */
     await p.click('[data-sat="5"]'); await p.waitForTimeout(200);
     ok(/This step passes/.test(await foot()), L + 'Very satisfied: the step passes', await foot());
+    ok(await p.locator('.burst').count() === 1 && await p.locator('#wz-foot .wz-v.ok.pop').count() === 1, L + 'a step that turns to "passes" bursts with honey');
 
     /* Country fit: 3 with no comment is an error, with a "why" that scrolls to what to fix */
     await p.click('#wz-foot [data-go="2"]'); await p.waitForTimeout(250);

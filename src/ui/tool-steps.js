@@ -51,7 +51,7 @@
       host.innerHTML = `<div class="wz">
         <div class="wz-top">
           <div class="wz-title"><span class="th-ic">${UI.icon('steps', 22)}</span><div><h1>Step by step</h1><p class="hint">${UI.esc(P.name)}${P.taskTypes ? ' · ' + UI.esc(P.taskType(ps.type).name) : ''} · one step at a time, with pass or fail at each step.</p></div></div>
-          <div class="wz-prog"><div class="wz-bar"><i></i></div><span id="wz-n"></span></div>
+          <div class="wz-prog"><div class="wz-barw"><div class="wz-bar"><i></i></div><span class="bar-bee" style="--p:0">${UI.bee(30)}</span></div><span id="wz-n"></span></div>
           <nav class="wz-nav" aria-label="Steps" id="wz-nav"></nav>
         </div>
         <div class="wz-body" id="wz-body"></div>
@@ -61,6 +61,9 @@
 
       const steps = () => plan(app);
       const at = () => Math.max(0, Math.min(steps().length - 1, +ps.step || 0));
+      /* What is on screen, so a move can be animated: the step slides in from the side you are going,
+         the bee rides the bar, a step that turns to "passes" bursts with honey. */
+      let shownAt = null, moving = '', lastState = null;
 
       function paintNav() {
         const ss = steps(), k = at();
@@ -68,7 +71,13 @@
           const c = check(app, st);
           return `<button type="button" data-step="${i}"${i === k ? ' aria-current="step"' : ''} title="${UI.esc(st.title)}: ${WORD[c.state]}"><i class="dot ${st.id === 'type' || st.id === 'result' ? '' : c.state}" aria-hidden="true"></i><b>${i + 1}</b><span>${UI.esc(st.short)}</span></button>`;
         }).join('');
-        host.querySelector('.wz-bar i').style.width = ((k + 1) / ss.length) * 100 + '%';
+        const pct = ((k + 1) / ss.length) * 100, bee = host.querySelector('.bar-bee');
+        host.querySelector('.wz-bar i').style.width = pct + '%';
+        if (bee && bee.style.getPropertyValue('--p') !== String(pct)) {
+          bee.classList.toggle('back', moving === 'back');
+          bee.style.setProperty('--p', pct); bee.classList.add('flying');
+          clearTimeout(bee._t); bee._t = setTimeout(() => bee.classList.remove('flying', 'back'), 760);
+        }
         host.querySelector('#wz-n').textContent = `Step ${k + 1} of ${ss.length}`;
         const cur = nav.querySelector('[aria-current]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
       }
@@ -149,9 +158,31 @@
       }
 
       function show(i, focus) {
+        moving = shownAt === null || i === shownAt ? '' : i > shownAt ? 'next' : 'back';
         ps.step = i; app.save();
         paintNav(); paintBody(); paintFoot();
+        const sec = body.querySelector('.wz-step');
+        if (sec) {
+          [...sec.children].forEach((c, n) => c.style.setProperty('--k', Math.min(n, 4)));
+          if (moving && !UI.calm()) sec.classList.add('anim', moving === 'back' ? 'from-left' : 'from-right');
+        }
+        const ss = steps(), st = ss[at()];
+        lastState = check(app, st).state;
+        /* Every step passes: bees. */
+        if (moving && st.id === 'result') { const ok = body.querySelector('.big-state.ok'); if (ok) setTimeout(() => { UI.burst(ok.querySelector('.bee-ok') || ok, 16); UI.beeParade(); }, 380); }
+        shownAt = i; moving = '';
         if (focus) { const h = body.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } root.scrollTo(0, 0); }
+      }
+      /* After an edit: repaint, and if this step has just turned to "passes", celebrate it. */
+      function edited() {
+        paintNav(); paintFoot();
+        const st = steps()[at()], now = check(app, st).state;
+        if (lastState !== null && lastState !== 'ok' && now === 'ok' && st.id !== 'type' && st.id !== 'result') {
+          const v = foot.querySelector('.wz-v.ok'), dot = nav.querySelector('[aria-current] .dot');
+          if (v) { v.classList.add('pop'); UI.burst(v, 12); }
+          if (dot) dot.classList.add('pop');
+        }
+        lastState = now;
       }
 
       host.addEventListener('click', (e) => {
@@ -168,8 +199,8 @@
         const tt = e.target.closest('[data-ttype]');
         if (tt && tt.getAttribute('data-ttype') !== ps.type) { ps.type = tt.getAttribute('data-ttype'); ps.step = 0; app.save(); app.touch(); app.render(); }
       });
-      const off = app.on('cols', () => { paintNav(); paintFoot(); });
-      const offRank = app.on('rank', () => { paintNav(); paintFoot(); });
+      const off = app.on('cols', edited);
+      const offRank = app.on('rank', edited);
       show(at(), false);
       return () => { off(); offRank(); if (inner) { try { inner(); } catch (e) { /* ignore */ } } };
     }

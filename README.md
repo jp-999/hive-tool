@@ -16,6 +16,8 @@ Pick the task type at the top: **CA & AU** (three models and a ranking) or **UK*
 
 **New here? Start with Step by step.** It walks you through the whole task one step at a time and tells you at every step whether it passes, why, and what to fix. **Already wrote it? Use Paste to check.**
 
+In Step by step, each step slides in from the side you're going, a bee rides the progress bar, a step bursts with honey when it turns to "passes", and bees fly across when the result reads "Ready to submit". The theme button at the top changes dark, light and device in a circle that spreads from it. All motion stops when the device asks for less.
+
 ## The tools
 
 | Tool | Columns | What it does |

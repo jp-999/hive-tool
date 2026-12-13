@@ -146,6 +146,16 @@
     const meta = UI.$('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', t === 'light' ? '#FFFCF4' : '#171108');
   }
   if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  /* Dark, light, then the device's own. The new one spreads out in a circle from where you pressed. */
+  function nextTheme(origin) {
+    const go = () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); };
+    if (!doc.startViewTransition || UI.calm() || !origin) { go(); return; }
+    const r = origin.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, root.innerWidth - x), Math.max(y, root.innerHeight - y));
+    const vt = doc.startViewTransition(go);
+    vt.ready.then(() => doc.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: 'cubic-bezier(.2, .8, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  }
 
   /* ---------- routing ---------- */
   const available = (t) => !t.only || t.only === S.project;
@@ -171,7 +181,7 @@
       const p = e.target.closest('[data-project]'), ty = e.target.closest('[data-type]'), th = e.target.closest('[data-theme-btn]'), nw = e.target.closest('[data-new]');
       if (p && p.getAttribute('data-project') !== S.project) { S.project = p.getAttribute('data-project'); app.save(); bust(); app.render(); UI.toast(`Switched to ${app.P.name}. Its drafts are kept separately.`); }
       if (ty && ty.getAttribute('data-type') !== app.ps.type) { app.ps.type = ty.getAttribute('data-type'); app.save(); bust(); app.render(); }
-      if (th) { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); }
+      if (th) nextTheme(th);
       if (nw) app.undoable(`Started a new ${app.P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); });
     });
     rail.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === root.location.hash) { e.preventDefault(); app.render(); } });
@@ -202,7 +212,7 @@
     UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat(
       HT.hubs().map((h) => ({ label: h.name, sub: 'Open it in a new tab: ' + h.short.toLowerCase(), icon: 'ext', run: () => { root.open(h.url, '_blank', 'noopener,noreferrer'); } })), [
       '-',
-      { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); } },
+      { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => nextTheme(top.querySelector('#top-more')) },
       { label: 'New task', sub: `Clear every draft of this ${P.name} task`, icon: 'fresh', run: () => app.undoable(`Started a new ${P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); }) },
       '-',
       { label: 'Take the tour', sub: 'A one-minute walk through the tools', icon: 'help', run: () => HT.tour.start(app, '#top-more') }

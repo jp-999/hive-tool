@@ -485,17 +485,15 @@ mark { background: color-mix(in srgb, var(--amber-500) 30%, transparent); color:
 .wz-title { display: flex; gap: 12px; align-items: center; }
 .wz-title h1 { margin: 0; font-size: 1.55rem; letter-spacing: -.02em; }
 .wz-title p { margin: 2px 0 0; }
-.wz-prog { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; }
+.wz-prog { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; padding-top: 16px; }
 .wz-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--tile); overflow: hidden; }
-.wz-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--amber-600), var(--amber-400)); transition: width .35s ease; }
+.wz-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--amber-600), var(--amber-400)); transition: width .7s cubic-bezier(.45, .05, .25, 1); }
 .wz-prog span { font-weight: 700; font-size: .9rem; color: var(--text-2); white-space: nowrap; }
 .wz-nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
 .wz-nav button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-weight: 650; font-size: .86rem; min-height: 40px; }
 .wz-nav button b { font-size: .78rem; color: var(--muted); }
 .wz-nav button[aria-current="step"] { border-color: var(--amber-500); background: color-mix(in srgb, var(--amber-500) 16%, var(--surface)); color: var(--text); box-shadow: inset 0 0 0 1px var(--amber-500); }
 .wz-nav .dot:not(.empty):not(.part):not(.error):not(.warn):not(.ok) { background: var(--amber-500); }
-.wz-step { animation: wzIn .22s ease-out; }
-@keyframes wzIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .wz-h { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; }
 .wz-h h2 { margin: 2px 0 2px; font-size: 1.3rem; letter-spacing: -.01em; }
 .wz-h h2:focus { outline: none; }
@@ -771,6 +769,55 @@ button.wz-v:hover { background: var(--surface-2); }
   .ht-art *, .ov-mini * { animation: none !important; transition: none !important; }
   .ht-art .ta-bee { display: none; }
 }
+
+/* ---------- motion: the bee, Step by step, celebrations, the theme change ---------- */
+.bee { overflow: visible; }
+.bee-w { transform-box: fill-box; transform-origin: 50% 100%; }
+.wz-barw { position: relative; flex: 1; min-width: 0; }
+.wz-barw .wz-bar { width: 100%; }
+.bar-bee { position: absolute; bottom: 3px; width: 30px; left: clamp(0px, calc(var(--p, 0) * 1% - 15px), calc(100% - 30px)); line-height: 0; pointer-events: none; }
+.bar-bee .bee { width: 30px; height: 30px; }
+.bar-bee.back .bee { transform: scaleX(-1); }
+.burst { position: fixed; z-index: 95; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; left: -6px; top: -6px; width: 12px; height: 13px; background: var(--amber-400); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); opacity: 0; }
+.burst i.c1 { width: 9px; height: 10px; background: var(--amber-600); }
+.burst i.c2 { width: 8px; height: 9px; background: #4ADE80; }
+.parade { position: fixed; inset: 0; z-index: 94; overflow: hidden; pointer-events: none; }
+.parade span { position: absolute; left: -80px; width: calc(46px * var(--s, 1)); opacity: 0; }
+.parade span .bee { width: 100%; height: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .bee-w { animation: beeWing .13s ease-in-out infinite alternate; }
+  .bee-w.w2 { animation-delay: -.065s; }
+  .bar-bee { transition: left .7s cubic-bezier(.45, .05, .25, 1); }
+  .bar-bee.flying .bee { animation: beeHop .7s ease-in-out; }
+  .bar-bee.back.flying .bee { animation-name: beeHopBack; }
+  /* A step slides in from the side you're going; its number pops and its parts follow. */
+  .wz-step.anim.from-right { animation: stepInR .44s cubic-bezier(.2, .8, .2, 1) both; }
+  .wz-step.anim.from-left { animation: stepInL .44s cubic-bezier(.2, .8, .2, 1) both; }
+  .wz-step.anim .wz-k { animation: numPop .55s cubic-bezier(.3, 1.6, .5, 1) .08s both; }
+  .wz-step.anim > * { animation: piece .48s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 90ms + 120ms); }
+  .wz-nav button { transition: background-color .3s ease, border-color .3s ease, transform .2s ease; }
+  .wz-nav button:hover { transform: translateY(-2px); }
+  .wz-nav button[aria-current="step"] { animation: dotPop .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .wz-nav .dot.pop { animation: dotPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .wz-v.pop { animation: numPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .burst i { animation: burst 1.05s cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both; }
+  .parade span { animation: parade 3.2s cubic-bezier(.4, .1, .4, 1) var(--d, 0ms) both; }
+  .parade span .bee { animation: paradeBob .5s ease-in-out infinite alternate; }
+}
+@keyframes beeWing { to { transform: scaleY(.3); } }
+@keyframes beeHop { 50% { transform: translateY(-10px) rotate(-8deg); } }
+@keyframes beeHopBack { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-10px) rotate(-8deg); } }
+@keyframes stepInR { from { opacity: 0; transform: translateX(30px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes stepInL { from { opacity: 0; transform: translateX(-30px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes numPop { from { transform: scale(.4) rotate(-12deg); } to { transform: none; } }
+@keyframes piece { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes dotPop { from { transform: scale(.6); } to { transform: none; } }
+@keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(.2) rotate(0); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); } }
+@keyframes parade { 0% { opacity: 0; transform: translateX(0); } 8%, 92% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(100vw + 160px)); } }
+@keyframes paradeBob { from { transform: translateY(-10px) rotate(-6deg); } to { transform: translateY(10px) rotate(6deg); } }
+@media print { .bar-bee, .burst, .parade { display: none !important; } }
 
 </style>
 </head>
@@ -3235,7 +3282,27 @@ HiveTool.project({
   };
   UI.icon = (name, size) => `<svg viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P_[name] || ''}</svg>`;
   UI.logo = (cls) => `<svg class="${cls || ''}" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 3.2 42.1 13.6v20.8L24 44.8 5.9 34.4V13.6z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="2.6"/><path d="M14.2 33.8 30.6 17.4" stroke="currentColor" stroke-width="5.4"/><path d="M30.6 17.4c2.5-2.5 6.3-1.7 6.9 1.2.4 1.8-.7 3.4-2.4 3.8" stroke="currentColor" stroke-width="2.9"/><path d="m11.8 36.2 2.4-2.4" stroke="currentColor" stroke-width="3.2"/></svg>`;
-  UI.bee = (size) => `<svg viewBox="0 0 64 64" width="${size || 40}" height="${size || 40}" aria-hidden="true" focusable="false"><ellipse cx="26" cy="20" rx="11" ry="7" fill="rgba(255,246,224,.55)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(-25 26 20)"/><ellipse cx="38" cy="18" rx="10" ry="6.5" fill="rgba(255,246,224,.45)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(20 38 18)"/><ellipse cx="32" cy="38" rx="17" ry="13" fill="#F2B33D"/><path d="M24 26.5c-2 3.6-2.6 7.6-1.6 11.5.9 3.6 2.8 6.6 5.3 8.6M33 25.2c-2.1 4-2.6 8.6-1.4 13 .9 3.3 2.7 6 5.1 7.8" stroke="#2B2214" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="45" cy="34" r="3" fill="#2B2214"/><circle cx="46" cy="33" r="1" fill="#FFF8E6"/><path d="M15.5 40.5 10 43" stroke="#2B2214" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  UI.bee = (size) => `<svg class="bee" viewBox="0 0 64 64" width="${size || 40}" height="${size || 40}" aria-hidden="true" focusable="false"><g class="bee-b"><g class="bee-w"><ellipse cx="26" cy="20" rx="11" ry="7" fill="rgba(255,246,224,.7)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(-25 26 20)"/></g><g class="bee-w w2"><ellipse cx="38" cy="18" rx="10" ry="6.5" fill="rgba(255,246,224,.6)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(20 38 18)"/></g><ellipse cx="32" cy="38" rx="17" ry="13" fill="#F2B33D"/><path d="M24 26.5c-2 3.6-2.6 7.6-1.6 11.5.9 3.6 2.8 6.6 5.3 8.6M33 25.2c-2.1 4-2.6 8.6-1.4 13 .9 3.3 2.7 6 5.1 7.8" stroke="#2B2214" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="45" cy="34" r="3" fill="#2B2214"/><circle cx="46" cy="33" r="1" fill="#FFF8E6"/><path d="M15.5 40.5 10 43" stroke="#2B2214" stroke-width="2.4" stroke-linecap="round"/></g></svg>`;
+  /* Little celebrations: honey cells bursting from an element, and bees crossing the screen. */
+  UI.calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  UI.burst = (el, count) => {
+    if (!el || UI.calm()) return;
+    const r = el.getBoundingClientRect(), n = count || 12;
+    const b = UI.h(`<div class="burst" aria-hidden="true" style="left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px"></div>`);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, d = 44 + Math.random() * 46;
+      b.insertAdjacentHTML('beforeend', `<i class="c${i % 3}" style="--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--r:${Math.round(Math.random() * 240 - 120)}deg;--d:${Math.round(Math.random() * 140)}ms"></i>`);
+    }
+    root.document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1500);
+  };
+  UI.beeParade = () => {
+    if (UI.calm()) return;
+    const box = UI.h('<div class="parade" aria-hidden="true"></div>');
+    [[22, 0, 1], [48, 260, .8], [34, 520, 1.15], [62, 780, .9]].forEach(([top, delay, size]) => box.insertAdjacentHTML('beforeend', `<span style="top:${top}vh;--d:${delay}ms;--s:${size}">${UI.bee(46)}</span>`));
+    root.document.body.appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  };
 
   /* ---------- clipboard and toasts ---------- */
   UI.copy = function (text) {
@@ -3927,6 +3994,16 @@ HiveTool.project({
     const meta = UI.$('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', t === 'light' ? '#FFFCF4' : '#171108');
   }
   if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  /* Dark, light, then the device's own. The new one spreads out in a circle from where you pressed. */
+  function nextTheme(origin) {
+    const go = () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); };
+    if (!doc.startViewTransition || UI.calm() || !origin) { go(); return; }
+    const r = origin.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, root.innerWidth - x), Math.max(y, root.innerHeight - y));
+    const vt = doc.startViewTransition(go);
+    vt.ready.then(() => doc.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: 'cubic-bezier(.2, .8, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  }
 
   /* ---------- routing ---------- */
   const available = (t) => !t.only || t.only === S.project;
@@ -3952,7 +4029,7 @@ HiveTool.project({
       const p = e.target.closest('[data-project]'), ty = e.target.closest('[data-type]'), th = e.target.closest('[data-theme-btn]'), nw = e.target.closest('[data-new]');
       if (p && p.getAttribute('data-project') !== S.project) { S.project = p.getAttribute('data-project'); app.save(); bust(); app.render(); UI.toast(`Switched to ${app.P.name}. Its drafts are kept separately.`); }
       if (ty && ty.getAttribute('data-type') !== app.ps.type) { app.ps.type = ty.getAttribute('data-type'); app.save(); bust(); app.render(); }
-      if (th) { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); }
+      if (th) nextTheme(th);
       if (nw) app.undoable(`Started a new ${app.P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); });
     });
     rail.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === root.location.hash) { e.preventDefault(); app.render(); } });
@@ -3983,7 +4060,7 @@ HiveTool.project({
     UI.menu(top.querySelector('#top-more'), () => (P.taskTypes ? P.taskTypes.map((t) => ({ label: `${t.name}${t.id === app.ps.type ? '  ✓' : ''}`, sub: t.note, run: () => { app.ps.type = t.id; app.save(); bust(); app.render(); } })).concat(['-']) : []).concat(
       HT.hubs().map((h) => ({ label: h.name, sub: 'Open it in a new tab: ' + h.short.toLowerCase(), icon: 'ext', run: () => { root.open(h.url, '_blank', 'noopener,noreferrer'); } })), [
       '-',
-      { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => { S.theme = { dark: 'light', light: 'auto', auto: 'dark' }[S.theme]; app.save(); applyTheme(); renderTop(); } },
+      { label: `Theme: ${S.theme}`, sub: 'Dark, light, or follow the device', icon: themeIcon, run: () => nextTheme(top.querySelector('#top-more')) },
       { label: 'New task', sub: `Clear every draft of this ${P.name} task`, icon: 'fresh', run: () => app.undoable(`Started a new ${P.name} task: every draft for it was cleared.`, () => { S.p[S.project] = blankTask(app.P, app.ps); }) },
       '-',
       { label: 'Take the tour', sub: 'A one-minute walk through the tools', icon: 'help', run: () => HT.tour.start(app, '#top-more') }
@@ -4609,7 +4686,7 @@ HiveTool.project({
       host.innerHTML = `<div class="wz">
         <div class="wz-top">
           <div class="wz-title"><span class="th-ic">${UI.icon('steps', 22)}</span><div><h1>Step by step</h1><p class="hint">${UI.esc(P.name)}${P.taskTypes ? ' · ' + UI.esc(P.taskType(ps.type).name) : ''} · one step at a time, with pass or fail at each step.</p></div></div>
-          <div class="wz-prog"><div class="wz-bar"><i></i></div><span id="wz-n"></span></div>
+          <div class="wz-prog"><div class="wz-barw"><div class="wz-bar"><i></i></div><span class="bar-bee" style="--p:0">${UI.bee(30)}</span></div><span id="wz-n"></span></div>
           <nav class="wz-nav" aria-label="Steps" id="wz-nav"></nav>
         </div>
         <div class="wz-body" id="wz-body"></div>
@@ -4619,6 +4696,9 @@ HiveTool.project({
 
       const steps = () => plan(app);
       const at = () => Math.max(0, Math.min(steps().length - 1, +ps.step || 0));
+      /* What is on screen, so a move can be animated: the step slides in from the side you are going,
+         the bee rides the bar, a step that turns to "passes" bursts with honey. */
+      let shownAt = null, moving = '', lastState = null;
 
       function paintNav() {
         const ss = steps(), k = at();
@@ -4626,7 +4706,13 @@ HiveTool.project({
           const c = check(app, st);
           return `<button type="button" data-step="${i}"${i === k ? ' aria-current="step"' : ''} title="${UI.esc(st.title)}: ${WORD[c.state]}"><i class="dot ${st.id === 'type' || st.id === 'result' ? '' : c.state}" aria-hidden="true"></i><b>${i + 1}</b><span>${UI.esc(st.short)}</span></button>`;
         }).join('');
-        host.querySelector('.wz-bar i').style.width = ((k + 1) / ss.length) * 100 + '%';
+        const pct = ((k + 1) / ss.length) * 100, bee = host.querySelector('.bar-bee');
+        host.querySelector('.wz-bar i').style.width = pct + '%';
+        if (bee && bee.style.getPropertyValue('--p') !== String(pct)) {
+          bee.classList.toggle('back', moving === 'back');
+          bee.style.setProperty('--p', pct); bee.classList.add('flying');
+          clearTimeout(bee._t); bee._t = setTimeout(() => bee.classList.remove('flying', 'back'), 760);
+        }
         host.querySelector('#wz-n').textContent = `Step ${k + 1} of ${ss.length}`;
         const cur = nav.querySelector('[aria-current]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
       }
@@ -4707,9 +4793,31 @@ HiveTool.project({
       }
 
       function show(i, focus) {
+        moving = shownAt === null || i === shownAt ? '' : i > shownAt ? 'next' : 'back';
         ps.step = i; app.save();
         paintNav(); paintBody(); paintFoot();
+        const sec = body.querySelector('.wz-step');
+        if (sec) {
+          [...sec.children].forEach((c, n) => c.style.setProperty('--k', Math.min(n, 4)));
+          if (moving && !UI.calm()) sec.classList.add('anim', moving === 'back' ? 'from-left' : 'from-right');
+        }
+        const ss = steps(), st = ss[at()];
+        lastState = check(app, st).state;
+        /* Every step passes: bees. */
+        if (moving && st.id === 'result') { const ok = body.querySelector('.big-state.ok'); if (ok) setTimeout(() => { UI.burst(ok.querySelector('.bee-ok') || ok, 16); UI.beeParade(); }, 380); }
+        shownAt = i; moving = '';
         if (focus) { const h = body.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } root.scrollTo(0, 0); }
+      }
+      /* After an edit: repaint, and if this step has just turned to "passes", celebrate it. */
+      function edited() {
+        paintNav(); paintFoot();
+        const st = steps()[at()], now = check(app, st).state;
+        if (lastState !== null && lastState !== 'ok' && now === 'ok' && st.id !== 'type' && st.id !== 'result') {
+          const v = foot.querySelector('.wz-v.ok'), dot = nav.querySelector('[aria-current] .dot');
+          if (v) { v.classList.add('pop'); UI.burst(v, 12); }
+          if (dot) dot.classList.add('pop');
+        }
+        lastState = now;
       }
 
       host.addEventListener('click', (e) => {
@@ -4726,8 +4834,8 @@ HiveTool.project({
         const tt = e.target.closest('[data-ttype]');
         if (tt && tt.getAttribute('data-ttype') !== ps.type) { ps.type = tt.getAttribute('data-ttype'); ps.step = 0; app.save(); app.touch(); app.render(); }
       });
-      const off = app.on('cols', () => { paintNav(); paintFoot(); });
-      const offRank = app.on('rank', () => { paintNav(); paintFoot(); });
+      const off = app.on('cols', edited);
+      const offRank = app.on('rank', edited);
       show(at(), false);
       return () => { off(); offRank(); if (inner) { try { inner(); } catch (e) { /* ignore */ } } };
     }
