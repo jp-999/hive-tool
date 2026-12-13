@@ -8,7 +8,7 @@
   HT.tool = (def) => { TOOLS.push(def); };
   HT.links = {
     beehive: { name: 'Beehive Hub', short: 'Guidelines & examples', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Onboarding, guidelines, common errors, examples, webinars, and help for Beehive.' },
-    beekeeper: { name: 'Beekeeper Hub', short: 'Guidelines & taxonomy', url: 'https://jp-999.github.io/beekeeper-hub/', desc: 'Onboarding, guidelines, taxonomy, common errors, checklist, and help for Beekeeper.' }
+    beekeeper: { name: 'Beekeeper Hub', short: 'Guidelines & taxonomy', url: 'https://jp-999.github.io/beehive-cbs-hub/', desc: 'Start now, step-by-step guides, videos, common errors, the checklist, QC and help for Beekeeper.' }
   };
   /* The projects on show. Beehive is hidden for now: add ?projects=all to the address to show
      every project (a link with ?project=beehive opens it too). Hidden projects keep their drafts. */

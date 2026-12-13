@@ -6,7 +6,7 @@
 
 ## Open it
 
-**Online:** https://samiramain.github.io/hive-tool/ once GitHub Pages is on (see "Publishing" below). The site is public: anyone with the link can open it.
+**Online:** https://jp-999.github.io/hive-tool/ (Beekeeper: https://jp-999.github.io/hive-tool/?project=beekeeper). The site is public: anyone with the link can open it.
 
 **As a file:** `dist/hive-tool.html` is the whole tool in one file. Double-click it to open it in Chrome, Edge, Firefox or Safari. It works offline and sends nothing anywhere: no server, no fonts, no network requests. What you type is saved in your browser only (the `hivetool:v1` key in local storage), so you can switch tools in the middle of a task. **New task** at the top clears the current project's drafts, and you can undo it.
 
@@ -40,7 +40,7 @@ The builders, Step by step and Paste to check edit the same text. Whatever you b
 The first time someone opens Hive Tool, a welcome card offers a one-minute tour. **Show me around** walks through the real tools one step at a time, each step spotlighting the part of the page it describes: the project switch, the tool list and its status dots, the model or agent you're rating, the Issues builder, the linter's underlines in the Row check, **Fix all format slips**, the Ranking helper (skipped for Beehive's Single model tasks) and the Tag finder. **Not now** closes it, and the welcome doesn't come back.
 
 - The tour runs on sample text from the rated examples, with a few slips added so the linter has something to show. Nothing is saved while it runs, and your own drafts are back exactly as they were when it ends.
-- Take it again any time: the **?** button at the top, **Take the tour** on the Overview, or **Take the tour** in the **⋯** menu on a phone. A link ending in `#/tour`, such as https://samiramain.github.io/hive-tool/#/tour, opens it straight away, which is handy to send to a new CB.
+- Take it again any time: the **?** button at the top, **Take the tour** on the Overview, or **Take the tour** in the **⋯** menu on a phone. A link ending in `#/tour`, such as https://jp-999.github.io/hive-tool/#/tour, opens it straight away, which is handy to send to a new CB.
 - Move with **Next** and **Back** or the arrow keys. **Esc**, the close button or the browser's Back button ends it, and you're back where you were.
 - It fits phones (the card becomes a sheet at the bottom of the screen), phones on their side, tablets and desktops, in both themes, and works with the keyboard and screen readers.
 
@@ -120,7 +120,7 @@ GitHub Actions (`.github/workflows/publish.yml`) runs on every push to `main`:
 
 1. It runs `npm test`. If a rule is broken, nothing is published.
 2. It builds `dist/hive-tool.html` and saves the new copy in the repository when it changed (a commit by "github-actions[bot]"). A QM can edit `projects/*.js` on github.com without installing anything.
-3. It publishes the page to GitHub Pages, at https://samiramain.github.io/hive-tool/.
+3. It publishes the page to GitHub Pages, at https://jp-999.github.io/hive-tool/.
 
 To turn publishing on, open the repository on GitHub and go to **Settings > Pages > Build and deployment > Source: GitHub Actions**. If GitHub says your plan needs a public repository for Pages, make it public first (**Settings > General > Danger Zone > Change repository visibility**). Then open **Actions > Build and publish Hive Tool > Run workflow**, or push any change.
 
