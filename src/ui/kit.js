@@ -16,6 +16,8 @@
 
   /* ---------- icons (24px, stroked) ---------- */
   const P_ = {
+    steps: '<path d="M4 20h5v-5h5v-5h5V5"/><path d="M4 20h16"/>',
+    back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     check: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4.2-4.5"/>',
     issues: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17.2h.01"/>',
@@ -49,7 +51,27 @@
   };
   UI.icon = (name, size) => `<svg viewBox="0 0 24 24" width="${size || 20}" height="${size || 20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P_[name] || ''}</svg>`;
   UI.logo = (cls) => `<svg class="${cls || ''}" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 3.2 42.1 13.6v20.8L24 44.8 5.9 34.4V13.6z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="2.6"/><path d="M14.2 33.8 30.6 17.4" stroke="currentColor" stroke-width="5.4"/><path d="M30.6 17.4c2.5-2.5 6.3-1.7 6.9 1.2.4 1.8-.7 3.4-2.4 3.8" stroke="currentColor" stroke-width="2.9"/><path d="m11.8 36.2 2.4-2.4" stroke="currentColor" stroke-width="3.2"/></svg>`;
-  UI.bee = (size) => `<svg viewBox="0 0 64 64" width="${size || 40}" height="${size || 40}" aria-hidden="true" focusable="false"><ellipse cx="26" cy="20" rx="11" ry="7" fill="rgba(255,246,224,.55)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(-25 26 20)"/><ellipse cx="38" cy="18" rx="10" ry="6.5" fill="rgba(255,246,224,.45)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(20 38 18)"/><ellipse cx="32" cy="38" rx="17" ry="13" fill="#F2B33D"/><path d="M24 26.5c-2 3.6-2.6 7.6-1.6 11.5.9 3.6 2.8 6.6 5.3 8.6M33 25.2c-2.1 4-2.6 8.6-1.4 13 .9 3.3 2.7 6 5.1 7.8" stroke="#2B2214" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="45" cy="34" r="3" fill="#2B2214"/><circle cx="46" cy="33" r="1" fill="#FFF8E6"/><path d="M15.5 40.5 10 43" stroke="#2B2214" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  UI.bee = (size) => `<svg class="bee" viewBox="0 0 64 64" width="${size || 40}" height="${size || 40}" aria-hidden="true" focusable="false"><g class="bee-b"><g class="bee-w"><ellipse cx="26" cy="20" rx="11" ry="7" fill="rgba(255,246,224,.7)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(-25 26 20)"/></g><g class="bee-w w2"><ellipse cx="38" cy="18" rx="10" ry="6.5" fill="rgba(255,246,224,.6)" stroke="#C98A1C" stroke-width="1.5" transform="rotate(20 38 18)"/></g><ellipse cx="32" cy="38" rx="17" ry="13" fill="#F2B33D"/><path d="M24 26.5c-2 3.6-2.6 7.6-1.6 11.5.9 3.6 2.8 6.6 5.3 8.6M33 25.2c-2.1 4-2.6 8.6-1.4 13 .9 3.3 2.7 6 5.1 7.8" stroke="#2B2214" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="45" cy="34" r="3" fill="#2B2214"/><circle cx="46" cy="33" r="1" fill="#FFF8E6"/><path d="M15.5 40.5 10 43" stroke="#2B2214" stroke-width="2.4" stroke-linecap="round"/></g></svg>`;
+  /* Little celebrations: honey cells bursting from an element, and bees crossing the screen. */
+  UI.calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  UI.burst = (el, count) => {
+    if (!el || UI.calm()) return;
+    const r = el.getBoundingClientRect(), n = count || 12;
+    const b = UI.h(`<div class="burst" aria-hidden="true" style="left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px"></div>`);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, d = 44 + Math.random() * 46;
+      b.insertAdjacentHTML('beforeend', `<i class="c${i % 3}" style="--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--r:${Math.round(Math.random() * 240 - 120)}deg;--d:${Math.round(Math.random() * 140)}ms"></i>`);
+    }
+    root.document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1500);
+  };
+  UI.beeParade = () => {
+    if (UI.calm()) return;
+    const box = UI.h('<div class="parade" aria-hidden="true"></div>');
+    [[22, 0, 1], [48, 260, .8], [34, 520, 1.15], [62, 780, .9]].forEach(([top, delay, size]) => box.insertAdjacentHTML('beforeend', `<span style="top:${top}vh;--d:${delay}ms;--s:${size}">${UI.bee(46)}</span>`));
+    root.document.body.appendChild(box);
+    setTimeout(() => box.remove(), 4200);
+  };
 
   /* ---------- clipboard and toasts ---------- */
   UI.copy = function (text) {

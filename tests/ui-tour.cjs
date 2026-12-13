@@ -1,7 +1,9 @@
 // The first-timer tour: npm run test:ui (needs Playwright and Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
-const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
+/* Beehive is hidden for now; these checks run with every project on show. */
+const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html') + '?projects=all';
+const URLD = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 
@@ -21,8 +23,8 @@ const geometry = (p) => p.evaluate(() => {
     over: document.documentElement.scrollWidth - document.documentElement.clientWidth
   };
 });
-const TARGETS = { 'Pick your project': '.top .seg[aria-label="Project"]', 'All the tools, in one place': '.rail', 'Build the issues': '#is-issues .slot', 'Mistakes are underlined': '.led[data-col="4"]', 'Fix the format in one click': '#ck-sum', 'Find any tag': '.tf-search' };
-const targetFor = (title) => TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank/.test(title) ? '#rk-res' : null);
+const TARGETS = { 'Pick your project': '.top .seg[aria-label="Project"]', 'New here? Go step by step': '.rail [data-tool="steps"]', 'All the tools, in one place': '.rail', 'Build the issues': '#is-issues .slot', 'Mistakes are underlined': '.led[data-col="4"]', 'Fix the format in one click': '#ck-sum', 'Find any tag': '.tf-search' };
+const targetFor = (title, vw) => title === 'Pick your task type' ? (vw <= 760 ? '#top-more' : '.top .seg[aria-label="Task type"]') : TARGETS[title] || (/rating/.test(title) ? '.ebar' : /^Rank|side by side/.test(title) ? '#rk-res' : null);
 const rectOf = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, sel);
 
 /* What a person would notice: the card off screen or covering the spotlight, the spotlight
@@ -54,7 +56,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(!!m && +m[1] === expectSteps, `${label}: tour opens at step 1 of ${expectSteps}`, g.n);
   for (let k = 1; k <= expectSteps; k++) {
     g = await geometry(p);
-    const sel = targetFor(g.title);
+    const sel = targetFor(g.title, g.vw);
     const t = sel ? await rectOf(p, sel) : null;
     const bad = judge(g, t, opts);
     ok(!bad.length, `${label} step ${k} "${g.title}": spotlight on ${sel}, card on screen${g.sheet ? ' (bottom sheet)' : ''}`, bad.length ? { bad, card: g.card, spot: g.spot, t } : undefined);
@@ -83,7 +85,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(g.open && g.center && /Welcome/.test(g.title) && /Show me around/.test(g.focus) && g.textB <= g.footT + 0.5, 'first visit: the welcome card opens with "Show me around" focused', g);
   const hist0 = await p.evaluate(() => history.length);
   await p.click('.tour [data-t="go"]'); await p.waitForTimeout(500);
-  await walk(p, 'Beehive', 8);
+  await walk(p, 'Beehive', 9);
   ok(await p.evaluate(() => history.length) === hist0, 'the tour adds nothing to the browser history');
   await p.click('.tour [data-t="finish"]'); await p.waitForTimeout(500);
   g = await geometry(p);
@@ -100,15 +102,15 @@ async function walk(p, label, expectSteps, opts = {}) {
   ok(!(await geometry(p)).open, 'after a reload the tour stays closed');
   await p.focus('.top [data-tour]'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
   g = await geometry(p);
-  ok(g.open && /Step 1 of 8/.test(g.n), 'the ? button starts the tour at step 1', g.n);
+  ok(g.open && /Step 1 of 9/.test(g.n), 'the ? button starts the tour at step 1', g.n);
   await p.keyboard.press('Enter'); await p.waitForTimeout(450);
-  ok(/Step 2 of 8/.test((await geometry(p)).n), 'Enter on Next goes forward');
-  ok(/Step 2 of 8\. All the tools, in one place\. The builders/.test(await p.textContent('.tour-say')), 'screen readers hear each new step');
+  ok(/Step 2 of 9/.test((await geometry(p)).n), 'Enter on Next goes forward');
+  ok(/Step 2 of 9\. New here\? Go step by step\. Step by step walks/.test(await p.textContent('.tour-say')), 'screen readers hear each new step');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(450);
-  ok(/Step 3 of 8/.test((await geometry(p)).n), 'the right arrow goes forward');
+  ok(/Step 3 of 9/.test((await geometry(p)).n), 'the right arrow goes forward');
   await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(450);
   await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(450);
-  ok(/Step 1 of 8/.test((await geometry(p)).n), 'the left arrow goes back');
+  ok(/Step 1 of 9/.test((await geometry(p)).n), 'the left arrow goes back');
   for (let k = 0; k < 4; k++) await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.querySelector('.tour-card').contains(document.activeElement)), 'Tab stays inside the card');
   await p.keyboard.press('/'); await p.waitForTimeout(300);
@@ -130,12 +132,17 @@ async function walk(p, label, expectSteps, opts = {}) {
   /* ---------- Beehive single-model and Beekeeper ---------- */
   await p.click('[data-type="single"]'); await p.waitForTimeout(200);
   await p.click('.top [data-tour]'); await p.waitForTimeout(600);
-  await walk(p, 'Beehive single-model (no ranking)', 7);
+  await walk(p, 'Beehive single-model (no ranking)', 8);
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.click('[data-type="comparison"]'); await p.waitForTimeout(150);
   await p.click('[data-project="beekeeper"]'); await p.waitForTimeout(200);
+  await p.click('[data-type="uk"]'); await p.waitForTimeout(200);
   await p.click('.top [data-tour]'); await p.waitForTimeout(600);
-  await walk(p, 'Beekeeper', 8);
+  await walk(p, 'Beekeeper UK (side by side)', 9);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  await p.click('[data-type="caau"]'); await p.waitForTimeout(200);
+  await p.click('.top [data-tour]'); await p.waitForTimeout(600);
+  await walk(p, 'Beekeeper', 9);
   await p.click('.tour [data-t="finish"]'); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => JSON.parse(localStorage.getItem('hivetool:v1')).p.beekeeper.ents['Agent Gemini'].cols[2])), 'Beekeeper drafts untouched too');
 
@@ -154,7 +161,7 @@ async function walk(p, label, expectSteps, opts = {}) {
   g = await geometry(q);
   ok(g.open && g.center && g.card.l >= 0 && g.card.r <= g.vw, 'phone: the welcome card fits the screen', g.card);
   await q.click('.tour [data-t="go"]'); await q.waitForTimeout(500);
-  await walk(q, 'Phone', 8);
+  await walk(q, 'Phone', 9);
   ok(/⋯ menu/.test(await q.textContent('#tour-b')), 'phone: the last card points to the ⋯ menu, not the ? button');
   await q.click('.tour [data-t="finish"]'); await q.waitForTimeout(400);
   await q.click('#top-more'); await q.waitForTimeout(150);
@@ -182,9 +189,36 @@ async function walk(p, label, expectSteps, opts = {}) {
     g = await geometry(s);
     ok(g.open && g.card.t >= 0 && g.card.b <= g.vh + 1 && !g.cardScrolls && g.textB <= g.footT + 0.5, `${sc.name}: the welcome card fits`, g.card);
     await s.click('.tour [data-t="go"]'); await s.waitForTimeout(500);
-    await walk(s, sc.name, 8);
+    await walk(s, sc.name, 9);
     await c.close();
   }
+
+  /* ---------- Beehive is hidden by default ---------- */
+  for (const [name, vp, mobile] of [['Default (Beekeeper only)', { width: 1360, height: 900 }, false], ['Default on a phone', { width: 390, height: 844 }, true]]) {
+    const dc = await b.newContext({ viewport: vp, hasTouch: mobile, isMobile: mobile });
+    const d = await dc.newPage(); watch(d);
+    await d.goto(URLD); await d.waitForTimeout(800);
+    ok(await d.locator('[data-project]').count() === 0 && (await d.textContent('.top .proj-one')) === 'Beekeeper', `${name}: only Beekeeper is on show, as a label with no project switch`);
+    ok(!/Beehive/.test(await d.evaluate(() => document.body.innerText)), `${name}: nothing on the page says Beehive`);
+    await d.click('.tour [data-t="go"]'); await d.waitForTimeout(500);
+    ok((await geometry(d)).title === 'Pick your task type', `${name}: the tour starts with the task type`, (await geometry(d)).title);
+    await walk(d, name, 9);
+    await d.click('.tour [data-t="finish"]'); await d.waitForTimeout(400);
+    if (mobile) {
+      await d.click('#top-more'); await d.waitForTimeout(150);
+      const items = await d.locator('.menu-pop button').allTextContents();
+      ok(!items.some((x) => /Beehive/.test(x)) && items.some((x) => /Beekeeper Hub/.test(x)), `${name}: the ⋯ menu has the Beekeeper Hub and no Beehive`, items);
+      await d.keyboard.press('Escape');
+    }
+    await d.evaluate(() => { location.hash = '#/steps'; }); await d.waitForTimeout(400);
+    ok(await d.locator('.wz-pick[aria-label="Project"]').count() === 0 && await d.locator('.wz-pick[aria-label="Task type"]').count() === 1, `${name}: Step by step asks for the task type only`);
+    await dc.close();
+  }
+  const oc = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const o = await oc.newPage(); watch(o);
+  await o.goto(URLD + '?project=beehive'); await o.waitForTimeout(700);
+  ok(await o.locator('.top [data-project]').count() === 2 && (await o.getAttribute('.top [data-project="beehive"]', 'aria-pressed')) === 'true', 'a link with ?project=beehive still opens Beehive');
+  await oc.close();
 
   /* ---------- a link ending in #/tour ---------- */
   const lc = await b.newContext({ viewport: { width: 1280, height: 800 } });

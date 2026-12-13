@@ -1,7 +1,8 @@
 // Browser flows through the real page: npm run test:ui (needs Playwright and Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
-const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html');
+/* Beehive is hidden for now; these checks run with every project on show. */
+const URL0 = 'file://' + path.resolve(__dirname, '../dist/hive-tool.html') + '?projects=all';
 const OUT = require('os').tmpdir() + '/';
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
@@ -90,11 +91,15 @@ const ok = (cond, msg, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg 
   await p.click('.slot >> nth=1 >> [data-act="up"]'); await p.waitForTimeout(150);
   const outs2 = await p.$$eval('#is-out pre', (e) => e.map((x) => x.textContent));
   ok(outs2[1] === 'Language & locale fit, Factuality & Grounding' && outs2[3] === '#1: 4\n#2: 3, 5', 'moving an issue up reorders Columns 3 to 5', outs2);
+  ok((await p.textContent('#is-probs')).includes('critical failure'), 'a critical failure must stay Issue #1 (Beekeeper)');
+  await p.click('.slot >> nth=0 >> [data-act="down"]'); await p.waitForTimeout(150);
+  const outs3 = await p.$$eval('#is-out pre', (e) => e.map((x) => x.textContent));
+  ok(outs3[1] === 'Factuality & Grounding, Language & locale fit' && outs3[3] === '#1: 3, 5\n#2: 4', 'moving it back down', outs3);
   ok(await p.locator('#is-probs .pitem.error').count() === 0, 'no errors in the builder', await p.textContent('#is-probs'));
   await p.screenshot({ path: OUT + 'flow-issues.png' });
   // the Row check sees the same text
   await go('check');
-  ok((await col(3).inputValue()) === 'Language & locale fit, Factuality & Grounding', 'Row check shows what the builder wrote');
+  ok((await col(3).inputValue()) === 'Factuality & Grounding, Language & locale fit', 'Paste to check shows what the builder wrote');
 
   /* ---------- Rubric builder, Beehive ---------- */
   await p.click('[data-project="beehive"]'); await go('rubric');
