@@ -372,7 +372,7 @@
       } else if (text && text.length < 40) {
         this.add('warn', 'c4.text-short', 4, [textStart, it.end], `${pos}: say more about what went wrong.`, { line: k, why: `Quote or reference what the ${this.noun} got wrong and why it hurt the experience.` });
       } else if (text && !QUOTE_RE.test(text)) {
-        this.add('tip', 'c4.quote', 4, [textStart, it.end], `${pos}: quote or point to what the ${this.noun} said (a quote, or the turn).`, { line: k, why: 'The QC re-read check: someone with only the share link should find this issue at the turn you cite.' });
+        this.add('tip', 'c4.quote', 4, [textStart, it.end], `${pos}: quote or point to what the ${this.noun} said (a quote, or the turn).`, { line: k, why: 'The QC re-read check: someone with only the conversation (its link or PDF) should find this issue at the turn you cite.' });
       }
       res.items.push(item);
     });
