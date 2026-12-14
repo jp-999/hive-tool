@@ -114,19 +114,25 @@ HiveTool.project({
   checklist: [
     { text: 'Locale and phone', detail: 'The task is for your locale and your phone’s operating system, and you ran every conversation in the native apps on that phone.' },
     { text: 'Accounts', detail: 'You logged in with the main demo account (the backup only if you could not). Agent Gemini was opened via the sidebar’s Gemini (New) entry (no model picker).' },
-    { text: 'Evidence for each model', detail: 'The screen recording shows the model being selected and the whole session (with Do Not Disturb on), the share link shows the whole conversation (or a note such as “No share option in Muse”), and the PDF is named trajectory_a.pdf, trajectory_b.pdf or trajectory_c.pdf.' },
+    { text: 'Nothing of yours above Turn 1', detail: 'Turn 1 is your first message in every chat. You finished each app’s onboarding first, and for Agent Gemini you scrolled to the top of its thread on camera.' },
+    { text: 'Turn 1 exactly as given', detail: 'Pasted word for word and sent once, without the “English reference (do not send)” line.' },
+    { text: 'Evidence for each model', detail: 'The screen recording starts on the home screen, shows the model being selected and the conversation happening until the last reply has finished (with Do Not Disturb on). Muse’s share link shows the whole conversation; Agent Gemini and Dots have no share option, so the field says “No share option in Agent Gemini” or “No share option in Dots”. The PDF is named trajectory_a.pdf, trajectory_b.pdf or trajectory_c.pdf.' },
+    { text: 'Only your own evidence', detail: 'Every recording, PDF, screenshot and file comes from your conversation in this attempt. On a task that came from someone else, everything they uploaded is removed.' },
     { text: 'Evidence Check and Attachments', detail: 'You confirmed the evidence check and uploaded every file you gave the models. Every model got the same files, with no real personal data.' },
     { text: 'The full multi-turn journey', detail: 'Each conversation follows the next steps until the user goal was met, not just Turn 1.' },
+    { text: 'You answered the model', detail: 'Each turn after a question answers it (made-up details are fine). When the model asked for Google Drive, Sheets or Calendar, you connected the task account, or said in a turn that you couldn’t and asked for the result as a file. You reacted to every refusal before moving on.' },
+    { text: 'Locale spelling in your turns', detail: 'Every turn uses the task’s locale spelling (UK, Canada, Australia: “colour”, “labour”, “defence”), even where you reused the task card’s wording.' },
     { text: 'Issue count matches the satisfaction score', detail: 'Very satisfied (5): the issue fields are hidden. 4 or lower: 1 to 3 different L2s in strict order of impact, with (none) for unused slots.', auto: ['c2', 'c3'] },
     { text: 'Every Detail line starts with #1: [L3 Loss Tag] - …', detail: 'The numbering matches Issues #1–#3, each tag is an exact bracketed tag from the L2 chosen for that number, and a critical failure is the #1 line.', auto: ['c4'] },
     { text: 'Turns listed for every issue', detail: 'Every #1, #2, #3 line in Detail of Issues has a matching line of turn numbers, and only turns where it really happened.', auto: ['c5'] },
     { text: 'Country Fit and the [Category]: Comment format', detail: 'If 1. Fully tailored, the bad field is N/A. If 3. Not tailored, the good field is N/A and the bad field has at least one [Category]: Comment. If you logged Language & locale fit, Country Fit is 2 or 3.', auto: ['c8', 'c9', 'c10'] },
-    { text: 'Generated files', detail: 'If a model created files, you answered Yes and uploaded them named model_a_turn#_file# (b for Muse, c for Dots).' },
+    { text: 'Generated files', detail: 'If a model created files, you answered Yes and uploaded every file card it showed, one upload each, named model_a_turn#_file# (b for Muse, c for Dots). Earlier versions, canvases and text attachments count too.' },
     { text: 'Local platform tasks', detail: 'You checked whether each model really used the platform, applied the constraints, and pre-filled the booking or form or gave a working deep link.' },
     { text: 'Rubric Rating', detail: 'Every criterion scored for every model on the final state, the actual result checked (not just what the model claimed), the turns in every justification, and a [FLAG: …] only if a criterion itself is broken.', auto: ['c6', 'c7'] },
     { text: 'Re-check of Overall Satisfaction', detail: 'After the rubric, no model has a 5 with an unflagged No. Critical failures are 3 or lower. Recurring localization errors are 4 or lower.', auto: ['c2'] },
     { text: 'Ranking', detail: 'It follows satisfaction, Tie-breaker used and Rubric guardrail are selected, and the justification names all three models and the turns and explains both boundaries.', auto: ['rank'], types: ['caau'] },
-    { text: 'SxS Preference and Rationale', detail: 'You picked one of the five options and the rationale says which model you preferred and why, with the turns where the difference showed.', auto: ['rank'], types: ['uk'] }
+    { text: 'SxS Preference and Rationale', detail: 'You picked one of the five options and the rationale says which model you preferred and why, with the turns where the difference showed.', auto: ['rank'], types: ['uk'] },
+    { text: 'Resubmitting? Feedback fixed', detail: 'You fixed every point the feedback lists.' }
   ],
 
   /* Section 6. Every L2 also has an [Other] tag. */
